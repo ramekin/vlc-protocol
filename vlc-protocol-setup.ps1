@@ -6,20 +6,20 @@
     This script:
     1. Ensures it's run with administrator privileges.
     2. Verifies VLC installation in the default directory.
-    3. Downloads required batch files from a specified base URL.
+    3. Copies required batch files from the local repository into the VLC directory.
     4. Registers the VLC protocol by running the appropriate batch file.
 
 .NOTES
     - Requires PowerShell 5.0 or later.
-    - Internet connectivity is required to download the batch files.
     - Must be run as Administrator.
+    - The scripts\ subdirectory must be present next to this script.
 
 .AUTHOR
     TanmoyTheBoT
 #>
 
-# Define base URL for downloading batch files
-$baseURL = "https://tanmoythebot.github.io/vlc-protocol/bat"
+# Resolve the scripts\ directory relative to this script's location
+$scriptsSourceDir = Join-Path -Path $PSScriptRoot -ChildPath "scripts"
 
 # Function to check for Administrator privileges
 function Test-AdminPrivileges {
@@ -43,23 +43,28 @@ function Get-VLCInstallPath {
     return $null
 }
 
-# Function to download required batch files
-function Get-BatchFiles {
+# Function to copy required batch files from the local scripts\ directory
+function Copy-BatchFiles {
     param (
         [string[]]$files,
         [string]$destinationDir
     )
 
     foreach ($file in $files) {
-        $fileURL = "$baseURL/$file"
+        $sourcePath = Join-Path -Path $scriptsSourceDir -ChildPath $file
         $destinationPath = Join-Path -Path $destinationDir -ChildPath $file
 
-        Write-Host "Downloading $file..."
+        if (-not (Test-Path $sourcePath)) {
+            Write-Host "ERROR: Source file not found: $sourcePath" -ForegroundColor Red
+            exit 1
+        }
+
+        Write-Host "Copying $file..."
         try {
-            Invoke-WebRequest -Uri $fileURL -OutFile $destinationPath -ErrorAction Stop
-            Write-Host "SUCCESS: $file downloaded to $destinationPath." -ForegroundColor Green
+            Copy-Item -Path $sourcePath -Destination $destinationPath -Force -ErrorAction Stop
+            Write-Host "SUCCESS: $file copied to $destinationPath." -ForegroundColor Green
         } catch {
-            Write-Host "ERROR: Unable to download $file from $fileURL. Check your internet connection or the URL." -ForegroundColor Red
+            Write-Host "ERROR: Unable to copy $file to $destinationPath." -ForegroundColor Red
             exit 1
         }
     }
@@ -101,13 +106,14 @@ if (-not $vlcDir) {
     exit 1
 }
 
-# Step 3: Download necessary batch files
+# Step 3: Copy necessary batch files from local source
 $batchFiles = @(
     "vlc-protocol-deregister.bat",
     "vlc-protocol-register.bat",
-    "vlc-protocol.bat"
+    "vlc-protocol.bat",
+    "vlc-protocol.ps1"
 )
-Get-BatchFiles -files $batchFiles -destinationDir $vlcDir
+Copy-BatchFiles -files $batchFiles -destinationDir $vlcDir
 
 # Step 4: Register VLC protocol
 Register-VLCProtocol -vlcDir $vlcDir

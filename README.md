@@ -13,27 +13,29 @@ Easily open `vlc://` links directly from your web browser and play them with VLC
 Set up the VLC protocol handler effortlessly using the provided PowerShell script.
 
 #### Steps:
-1. **Open PowerShell as Administrator**  
-   - Right-click on PowerShell and select **Run as Administrator**.
+1. **Clone or download this repository** to your local machine.
 
-2. **Run the Setup Script**  
-   Execute the following command to download and set up the required files:
+2. **Open PowerShell as Administrator** in the repository root.
+
+3. **Run the Setup Script**:
 
    ```powershell
-   irm https://tanmoythebot.github.io/vlc-protocol/vlc-protocol-setup.ps1 | iex
+   .\vlc-protocol-setup.ps1
    ```
+
+   The script will copy the script files from the local `scripts\` directory into your VLC installation and register the protocol. No internet connection is required.
 
 ---
 
 ### Option 2: Manual Setup
 Follow these steps if you prefer manual installation:
 
-1. **Download the Required Files**  
-   Copy the files from the `bat` directory into your VLC installation directory:  
+1. **Copy the script files**  
+   Copy all files from the `scripts` directory into your VLC installation directory:  
    *(Default: `C:\Program Files\VideoLAN\VLC`)*
 
 2. **Register the Protocol**  
-   Run the `vlc-protocol-register.bat` file as administrator:  
+   Run `vlc-protocol-register.bat` as administrator:  
    - Right-click on the file and select **Run as Administrator**.
 
 3. **Completion**  

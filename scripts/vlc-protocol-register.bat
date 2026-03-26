@@ -9,12 +9,12 @@ if not exist "%~dp0vlc.exe" (
 )
 echo If you see "ERROR: Access is denied." then you need to right click and use "Run as Administrator".
 @echo.
-echo Associating vlc:// with vlc-protocol.bat...
+echo Associating vlc:// with vlc-protocol.ps1...
 
 reg add HKCR\vlc /ve /t REG_SZ /d "URL:vlc Protocol" /f
 reg add HKCR\vlc /v "URL Protocol" /t REG_SZ /d "" /f
 reg add HKCR\vlc\DefaultIcon /ve /t REG_SZ /d "%~dp0vlc.exe,0" /f
-reg add HKCR\vlc\shell\open\command /ve /t REG_SZ /d "\"%~dp0vlc-protocol.bat\" \"%%1\"" /f
+reg add HKCR\vlc\shell\open\command /ve /t REG_SZ /d "\"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe\" -NoProfile -ExecutionPolicy Bypass -File \"%~dp0vlc-protocol.ps1\" \"%%1\"" /f
 
 @echo.
 pause
